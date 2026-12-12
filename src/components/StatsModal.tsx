@@ -53,7 +53,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({
               <span>討魔戰鬥實績評定</span>
             </h2>
             <p className="text-xs text-[#adb5bd] mt-0.5">
-              此番戰陣中的刀劍技藝與殘心發揮評定
+              此番戰陣中的刀劍技藝與回息發揮評定
             </p>
           </div>
 
@@ -82,7 +82,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({
               <RefreshCw className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[#adb5bd]">完美殘心成功數</div>
+              <div className="text-[#adb5bd]">完美回息成功數</div>
               <div className="text-base font-bold font-mono text-[#00f5d4]">
                 {stats.perfectZanshinCount} 次
               </div>
@@ -106,7 +106,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({
               <ShieldAlert className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[#adb5bd]">常世祓除淨化數</div>
+              <div className="text-[#adb5bd]">瘴氣池淨化數</div>
               <div className="text-base font-bold font-mono text-[#70d6ff]">
                 {stats.yokaiPurifiedCount} 處
               </div>

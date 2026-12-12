@@ -1,4 +1,4 @@
-// Procedural Web Audio API sound generator for Nioh combat effects
+// Procedural Web Audio API sound generator for Lantern Oni combat effects
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -176,7 +176,7 @@ class SoundEngine {
         }
 
         case 'zanshin_perfect': {
-          // Shimmering harmonic chord for perfect Ki Pulse
+          // Shimmering harmonic chord for perfect Breath Recall
           const freqs = [659.25, 987.77, 1318.5, 1975.5]; // E5, B5, E6, B6
           freqs.forEach((f, i) => {
             if (!this.ctx) return;

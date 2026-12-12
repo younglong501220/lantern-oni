@@ -26,13 +26,13 @@ export const OverlayScreens: React.FC<OverlayScreensProps> = ({
         <div className="max-w-md w-full flex flex-col items-center gap-5 animate-in fade-in zoom-in-95 duration-200">
           <div className="flex flex-col items-center">
             <span className="text-[#adb5bd] text-xs tracking-[0.3em] uppercase mb-1 font-['Cinzel']">
-              Action Soul Tribute
+              Original Sengoku Action
             </span>
             <h1 className="text-4xl sm:text-5xl font-black font-['Noto_Serif_TC'] text-[#e63946] drop-shadow-[0_0_20px_rgba(230,57,70,0.8)] tracking-wider">
-              仁王：落命之刻
+              鬼燈戰記：斷魂之刻
             </h1>
             <p className="text-sm text-[#a8dadc] mt-2 font-['Noto_Serif_TC']">
-              掌握「三段架勢」與「殘心之理」，於戰國冥界斬滅惡鬼
+              掌握「三段架勢」與「回息之理」，於戰國冥界斬滅惡鬼
             </p>
           </div>
 
@@ -43,7 +43,7 @@ export const OverlayScreens: React.FC<OverlayScreensProps> = ({
             </div>
             <div className="flex items-center gap-2 text-[#00f5d4] font-bold">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00f5d4]" />
-              <span>抓準刀鋒收招時機發動「殘心」，祓除常世黑池 (空白鍵)</span>
+              <span>抓準刀鋒收招時機發動「回息」，淨化瘴氣池 (空白鍵)</span>
             </div>
             <div className="flex items-center gap-2 text-[#ff0055] font-bold">
               <span className="w-1.5 h-1.5 rounded-full bg-[#ff0055]" />
@@ -93,7 +93,7 @@ export const OverlayScreens: React.FC<OverlayScreensProps> = ({
           <div className="w-full p-3.5 bg-[#1a0a0d] border border-[#660708] rounded text-left text-xs text-[#adb5bd] space-y-1">
             <div className="text-[#e63946] font-bold mb-1">戰鬥心得提示：</div>
             <p>• 遇到凶猛攻擊時，切換至<strong className="text-white">【中段】</strong>可大幅降低格擋損耗的精力。</p>
-            <p>• 攻擊後務必把握時機按<strong className="text-white">【空白鍵】</strong>殘心，精力枯竭會陷入極端危險的氣絕！</p>
+            <p>• 攻擊後務必把握時機按<strong className="text-white">【空白鍵】</strong>回息，精力枯竭會陷入極端危險的氣絕！</p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
@@ -127,7 +127,7 @@ export const OverlayScreens: React.FC<OverlayScreensProps> = ({
               討 魔 成 功
             </h1>
             <p className="text-sm text-[#e0e1dd] mt-2">
-              落武者、妖鬼與怨靈鬼皆已伏誅！戰國冥世暫得清寧。
+              落武者、赤鬼與巨角怨鬼皆已伏誅！戰國冥世暫得清寧。
             </p>
           </div>
 
@@ -137,7 +137,7 @@ export const OverlayScreens: React.FC<OverlayScreensProps> = ({
               <span className="font-bold text-[#ffd166]">{stats.enemiesDefeated} 尊凶魔</span>
             </div>
             <div className="flex justify-between items-center border-b border-[#333] pb-1.5">
-              <span className="text-[#adb5bd]">完美殘心發動</span>
+              <span className="text-[#adb5bd]">完美回息發動</span>
               <span className="font-bold text-[#00f5d4]">{stats.perfectZanshinCount} 次</span>
             </div>
             <div className="flex justify-between items-center border-b border-[#333] pb-1.5">
@@ -145,7 +145,7 @@ export const OverlayScreens: React.FC<OverlayScreensProps> = ({
               <span className="font-bold text-[#ff0055]">{stats.grappleCount} 回</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-[#adb5bd]">祓除淨化常世</span>
+              <span className="text-[#adb5bd]">淨化瘴氣池</span>
               <span className="font-bold text-[#70d6ff]">{stats.yokaiPurifiedCount} 處</span>
             </div>
           </div>

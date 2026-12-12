@@ -25,7 +25,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Zone 1: Single text wordmark */}
       <div className="flex items-center gap-3">
         <span className="font-['Cinzel'] tracking-wider text-xl font-black text-[#e63946] flex items-center gap-2 drop-shadow-[0_0_8px_rgba(230,57,70,0.5)]">
-          仁王 <span className="text-xs tracking-widest text-[#a8dadc] font-normal border-l border-[#444] pl-2">落命之刻</span>
+          鬼燈戰記 <span className="text-xs tracking-widest text-[#a8dadc] font-normal border-l border-[#444] pl-2">斷魂之刻</span>
         </span>
       </div>
 

@@ -1,5 +1,5 @@
 import { sound } from './audio';
-import bgImageSrc from '../assets/images/nioh_sengoku_battlefield_1790696264982.jpg';
+import bgImageSrc from '../assets/images/haunted_battlefield.jpg';
 import {
   CombatStats,
   DamageNumber,
@@ -9,10 +9,10 @@ import {
   Particle,
   Player,
   Stance,
-  TokoyoPuddle,
+  MiasmaPool,
 } from './types';
 
-export class NiohGameEngine {
+export class LanternOniGameEngine {
   public canvas: HTMLCanvasElement;
   public ctx: CanvasRenderingContext2D;
   public state: GameState = 'START';
@@ -23,7 +23,7 @@ export class NiohGameEngine {
   public enemies: Enemy[] = [];
   public particles: Particle[] = [];
   public damageNumbers: DamageNumber[] = [];
-  public tokoyoPuddles: TokoyoPuddle[] = [];
+  public miasmaPools: MiasmaPool[] = [];
   public stats: CombatStats;
 
   public screenShake: number = 0;
@@ -102,11 +102,11 @@ export class NiohGameEngine {
       windedTimer: 0,
       invulnerableTimer: 0,
 
-      amrita: 30,
-      maxAmrita: 100,
-      isLivingWeaponActive: false,
-      livingWeaponTimer: 0,
-      maxLivingWeaponDuration: 600, // 10 seconds at 60fps
+      soulEmber: 30,
+      maxSoulEmber: 100,
+      isAwakeningActive: false,
+      awakeningTimer: 0,
+      maxAwakeningDuration: 600, // 10 seconds at 60fps
 
       trail: [],
     };
@@ -149,9 +149,9 @@ export class NiohGameEngine {
         if (k === '2') this.switchStance('MID');
         if (k === '3') this.switchStance('LOW');
 
-        // Living weapon
+        // Lantern awakening
         if (k === 'q' || k === 'e') {
-          this.activateLivingWeapon();
+          this.activateAwakening();
         }
 
         // Attacks
@@ -187,7 +187,7 @@ export class NiohGameEngine {
     this.currentWave = 1;
     this.particles = [];
     this.damageNumbers = [];
-    this.tokoyoPuddles = [];
+    this.miasmaPools = [];
     this.currentCombo = 0;
     this.comboTimer = 0;
     this.initWave(this.currentWave);
@@ -198,7 +198,7 @@ export class NiohGameEngine {
 
   public initWave(wave: number) {
     this.enemies = [];
-    this.tokoyoPuddles = [];
+    this.miasmaPools = [];
     if (wave === 1) {
       this.enemies.push(this.createEnemy('samurai', 700, 350));
     } else if (wave === 2) {
@@ -241,7 +241,7 @@ export class NiohGameEngine {
       return {
         id,
         type: 'yoki',
-        name: '雙角妖鬼',
+        name: '雙角赤鬼',
         title: '精華侵蝕之魔物',
         x,
         y,
@@ -268,7 +268,7 @@ export class NiohGameEngine {
       return {
         id,
         type: 'boss',
-        name: '巨軀怨靈鬼',
+        name: '巨角怨鬼',
         title: '怨念與血海凝聚之鬼神',
         x,
         y,
@@ -324,7 +324,7 @@ export class NiohGameEngine {
     let kiCost = 0;
     let duration = 0;
 
-    if (p.isLivingWeaponActive) {
+    if (p.isAwakeningActive) {
       kiCost = 0;
       duration = type === 'LIGHT' ? 14 : 22;
     } else {
@@ -340,9 +340,9 @@ export class NiohGameEngine {
       }
     }
 
-    if (p.ki < kiCost && !p.isLivingWeaponActive) return;
+    if (p.ki < kiCost && !p.isAwakeningActive) return;
 
-    if (!p.isLivingWeaponActive) {
+    if (!p.isAwakeningActive) {
       p.ki = Math.max(0, p.ki - kiCost);
       p.potentialKi = Math.min(p.maxKi, p.potentialKi + kiCost);
       p.zanshinTimer = p.zanshinMax;
@@ -351,7 +351,7 @@ export class NiohGameEngine {
     }
 
     p.isAttacking = true;
-    p.attackType = p.isLivingWeaponActive ? 'LIVING_SLASH' : type;
+    p.attackType = p.isAwakeningActive ? 'LIVING_SLASH' : type;
     p.attackDuration = duration;
     p.attackTimer = duration;
 
@@ -367,7 +367,7 @@ export class NiohGameEngine {
     // Check if in Zanshin timing window
     if (p.canZanshin && p.potentialKi > 0) {
       this.executeZanshin();
-    } else if (!p.isDodging && !p.isAttacking && !p.isWinded && (p.ki >= 28 || p.isLivingWeaponActive)) {
+    } else if (!p.isDodging && !p.isAttacking && !p.isWinded && (p.ki >= 28 || p.isAwakeningActive)) {
       this.startDodge();
     }
   }
@@ -379,23 +379,23 @@ export class NiohGameEngine {
 
     if (isPerfect) {
       recovered = p.potentialKi * 1.3;
-      p.amrita = Math.min(p.maxAmrita, p.amrita + 14);
+      p.soulEmber = Math.min(p.maxSoulEmber, p.soulEmber + 14);
       this.stats.perfectZanshinCount++;
       sound.play('zanshin_perfect');
 
-      // Purify nearby Tokoyo puddles
-      const beforeCount = this.tokoyoPuddles.length;
-      this.tokoyoPuddles = this.tokoyoPuddles.filter(
+      // Purify nearby Miasma pools
+      const beforeCount = this.miasmaPools.length;
+      this.miasmaPools = this.miasmaPools.filter(
         (puddle) => Math.abs(puddle.x - (p.x + p.w / 2)) > 190
       );
-      const cleansed = beforeCount - this.tokoyoPuddles.length;
+      const cleansed = beforeCount - this.miasmaPools.length;
       if (cleansed > 0) {
         this.stats.yokaiPurifiedCount += cleansed;
         this.damageNumbers.push({
           id: this.nextDamageId++,
           x: p.x + p.w / 2,
           y: p.y - 35,
-          text: '常世祓除！',
+          text: '瘴氣淨化！',
           color: '#00f5d4',
           life: 40,
           maxLife: 40,
@@ -407,7 +407,7 @@ export class NiohGameEngine {
         id: this.nextDamageId++,
         x: p.x + p.w / 2,
         y: p.y - 15,
-        text: '完美殘心！',
+        text: '完美回息！',
         color: '#00f5d4',
         life: 35,
         maxLife: 35,
@@ -436,7 +436,7 @@ export class NiohGameEngine {
         id: this.nextDamageId++,
         x: p.x + p.w / 2,
         y: p.y - 15,
-        text: '殘心',
+        text: '回息',
         color: '#70d6ff',
         life: 25,
         maxLife: 25,
@@ -466,7 +466,7 @@ export class NiohGameEngine {
   public startDodge() {
     const p = this.player;
     const kiCost = p.stance === 'LOW' ? 16 : p.stance === 'MID' ? 26 : 40;
-    if (!p.isLivingWeaponActive) {
+    if (!p.isAwakeningActive) {
       p.ki = Math.max(0, p.ki - kiCost);
     }
 
@@ -477,12 +477,12 @@ export class NiohGameEngine {
     sound.play('dodge');
   }
 
-  public activateLivingWeapon() {
+  public activateAwakening() {
     const p = this.player;
-    if (p.amrita < p.maxAmrita || p.isLivingWeaponActive) return;
-    p.isLivingWeaponActive = true;
-    p.livingWeaponTimer = p.maxLivingWeaponDuration;
-    p.amrita = 0;
+    if (p.soulEmber < p.maxSoulEmber || p.isAwakeningActive) return;
+    p.isAwakeningActive = true;
+    p.awakeningTimer = p.maxAwakeningDuration;
+    p.soulEmber = 0;
     p.ki = p.maxKi;
     p.potentialKi = 0;
     this.screenShake = 14;
@@ -509,7 +509,7 @@ export class NiohGameEngine {
       id: this.nextDamageId++,
       x: p.x + p.w / 2,
       y: p.y - 40,
-      text: '九十九武器·炎神解放！',
+      text: '燈魂覺醒·烈焰解放！',
       color: '#ffbe0b',
       life: 50,
       maxLife: 50,
@@ -528,7 +528,7 @@ export class NiohGameEngine {
     // Face target
     p.dir = target.x > p.x ? 1 : -1;
 
-    const baseGrappleDmg = 520 + (p.isLivingWeaponActive ? 250 : 0);
+    const baseGrappleDmg = 520 + (p.isAwakeningActive ? 250 : 0);
     target.hp -= baseGrappleDmg;
     target.ki = target.maxKi * 0.4;
     target.isWinded = false;
@@ -597,22 +597,22 @@ export class NiohGameEngine {
 
     const p = this.player;
 
-    // Check if player is standing in Tokoyo
-    const inTokoyo = this.tokoyoPuddles.some(
+    // Check if player is standing in miasma
+    const inMiasma = this.miasmaPools.some(
       (puddle) => Math.abs(puddle.x - (p.x + p.w / 2)) < puddle.radius
     );
-    const kiRegen = inTokoyo ? 0.25 : p.kiRecoverRate;
+    const kiRegen = inMiasma ? 0.25 : p.kiRecoverRate;
 
-    // Living Weapon countdown
-    if (p.isLivingWeaponActive) {
-      p.livingWeaponTimer--;
-      if (p.livingWeaponTimer <= 0) {
-        p.isLivingWeaponActive = false;
+    // Lantern Awakening countdown
+    if (p.isAwakeningActive) {
+      p.awakeningTimer--;
+      if (p.awakeningTimer <= 0) {
+        p.isAwakeningActive = false;
         this.damageNumbers.push({
           id: this.nextDamageId++,
           x: p.x + p.w / 2,
           y: p.y - 20,
-          text: '九十九武器解鎖完畢',
+          text: '燈魂覺醒結束',
           color: '#adb5bd',
           life: 30,
           maxLife: 30,
@@ -626,7 +626,7 @@ export class NiohGameEngine {
     }
 
     // Winded state handling (Out of Ki)
-    if (p.ki <= 0 && !p.isWinded && !p.isLivingWeaponActive) {
+    if (p.ki <= 0 && !p.isWinded && !p.isAwakeningActive) {
       p.isWinded = true;
       p.windedTimer = 110;
       p.ki = 0;
@@ -666,7 +666,7 @@ export class NiohGameEngine {
     // Movement
     if (!p.isAttacking && !p.isDodging && !p.isWinded) {
       let speed = p.stance === 'LOW' ? 4.8 : p.stance === 'MID' ? 3.6 : 2.6;
-      if (p.isLivingWeaponActive) speed *= 1.2;
+      if (p.isAwakeningActive) speed *= 1.2;
       if (p.isGuarding) speed *= 0.45;
 
       const movingLeft = this.keys['a'] || this.keys['arrowleft'] || this.keys['left'];
@@ -696,7 +696,7 @@ export class NiohGameEngine {
     p.x = Math.max(25, Math.min(this.canvas.width - p.w - 25, p.x));
 
     // Player motion trail
-    if (p.isDodging || p.isLivingWeaponActive || p.stance === 'HIGH') {
+    if (p.isDodging || p.isAwakeningActive || p.stance === 'HIGH') {
       p.trail.unshift({
         x: p.x,
         y: p.y,
@@ -751,8 +751,8 @@ export class NiohGameEngine {
     // Enemy update loop
     this.updateEnemies();
 
-    // Tokoyo puddles expansion & pulse
-    this.tokoyoPuddles.forEach((pool) => {
+    // Miasma pools expansion & pulse
+    this.miasmaPools.forEach((pool) => {
       pool.pulseOffset += 0.05;
       if (pool.radius < pool.maxRadius) {
         pool.radius += 0.8;
@@ -804,7 +804,7 @@ export class NiohGameEngine {
   private checkPlayerAttackHits() {
     const p = this.player;
     let reach = p.stance === 'HIGH' ? 95 : p.stance === 'MID' ? 76 : 60;
-    if (p.isLivingWeaponActive) reach += 25;
+    if (p.isAwakeningActive) reach += 25;
 
     const hitX = p.dir === 1 ? p.x + p.w : p.x - reach;
     const hitBox = { x: hitX, y: p.y, w: reach, h: p.h };
@@ -822,7 +822,7 @@ export class NiohGameEngine {
           kiDmg *= 0.65;
         }
 
-        if (p.isLivingWeaponActive) {
+        if (p.isAwakeningActive) {
           baseDmg *= 1.5;
           kiDmg *= 1.8;
         }
@@ -846,7 +846,7 @@ export class NiohGameEngine {
             id: this.nextDamageId++,
             x: enemy.x + enemy.w / 2,
             y: enemy.y - 45,
-            text: '妖鬼破角！！ 精力粉碎',
+            text: '赤鬼破角！！ 精力粉碎',
             color: '#ffbe0b',
             life: 50,
             maxLife: 50,
@@ -878,8 +878,8 @@ export class NiohGameEngine {
         this.currentCombo++;
         this.comboTimer = 75;
 
-        // Amrita charge from attack
-        p.amrita = Math.min(p.maxAmrita, p.amrita + (p.attackType === 'LIGHT' ? 3 : 6));
+        // Soul ember charge from attack
+        p.soulEmber = Math.min(p.maxSoulEmber, p.soulEmber + (p.attackType === 'LIGHT' ? 3 : 6));
 
         if (enemy.ki <= 0 && !enemy.isWinded) {
           enemy.ki = 0;
@@ -897,10 +897,10 @@ export class NiohGameEngine {
           x: enemy.x + enemy.w / 2,
           y: enemy.y,
           text: `${finalDmg}`,
-          color: p.isLivingWeaponActive ? '#ffbe0b' : '#ffffff',
+          color: p.isAwakeningActive ? '#ffbe0b' : '#ffffff',
           life: 28,
           maxLife: 28,
-          isCrit: p.stance === 'HIGH' || p.isLivingWeaponActive,
+          isCrit: p.stance === 'HIGH' || p.isAwakeningActive,
         });
 
         // Hit sparks & blood
@@ -910,11 +910,11 @@ export class NiohGameEngine {
             y: enemy.y + enemy.h / 2,
             vx: (Math.random() - 0.5) * 9,
             vy: (Math.random() - 0.5) * 9,
-            color: p.isLivingWeaponActive ? '#ffb703' : '#e63946',
+            color: p.isAwakeningActive ? '#ffb703' : '#e63946',
             size: Math.random() * 3 + 2,
             life: 20,
             maxLife: 20,
-            type: p.isLivingWeaponActive ? 'spark' : 'blood',
+            type: p.isAwakeningActive ? 'spark' : 'blood',
           });
         }
       }
@@ -952,13 +952,13 @@ export class NiohGameEngine {
         this.triggerEnemyAttack(enemy);
       }
 
-      // Yokai Realm pool generation (Tokoyo)
+      // Miasma pool generation
       if (
         (enemy.type === 'yoki' || enemy.type === 'boss') &&
         Math.random() < 0.0035 &&
-        this.tokoyoPuddles.length < 3
+        this.miasmaPools.length < 3
       ) {
-        this.tokoyoPuddles.push({
+        this.miasmaPools.push({
           id: this.nextPuddleId++,
           x: enemy.x + enemy.w / 2,
           y: 435,
@@ -974,9 +974,9 @@ export class NiohGameEngine {
     for (const enemy of this.enemies) {
       if (enemy.hp <= 0) {
         this.stats.enemiesDefeated++;
-        p.amrita = Math.min(p.maxAmrita, p.amrita + 35);
+        p.soulEmber = Math.min(p.maxSoulEmber, p.soulEmber + 35);
 
-        // Amrita floating spirit orbs
+        // Soul ember floating spirit orbs
         for (let i = 0; i < 35; i++) {
           const angle = Math.random() * Math.PI * 2;
           this.particles.push({
@@ -1114,7 +1114,7 @@ export class NiohGameEngine {
         } else {
           // Direct hit
           let actualDmg = rawDmg;
-          if (p.isLivingWeaponActive) actualDmg *= 0.5; // Damage reduction in Living Weapon
+          if (p.isAwakeningActive) actualDmg *= 0.5; // Damage reduction in Lantern Awakening
 
           p.hp -= actualDmg;
           this.stats.damageTaken += actualDmg;
@@ -1184,8 +1184,8 @@ export class NiohGameEngine {
     // 1. Draw Background
     this.drawBackground(ctx);
 
-    // 2. Draw Tokoyo Puddles (常世)
-    this.tokoyoPuddles.forEach((pool) => {
+    // 2. Draw Miasma Pools (瘴氣池)
+    this.miasmaPools.forEach((pool) => {
       const grad = ctx.createRadialGradient(
         pool.x,
         pool.y,
@@ -1310,7 +1310,7 @@ export class NiohGameEngine {
       ctx.save();
       ctx.globalAlpha = t.alpha * 0.4;
       ctx.fillStyle =
-        p.isLivingWeaponActive
+        p.isAwakeningActive
           ? '#ffbe0b'
           : t.stance === 'HIGH'
           ? '#ff4d6d'
@@ -1326,8 +1326,8 @@ export class NiohGameEngine {
       ctx.globalAlpha = 0.45;
     }
 
-    // Living Weapon Golden Spirit Fire Aura
-    if (p.isLivingWeaponActive) {
+    // Lantern Awakening Golden Spirit Fire Aura
+    if (p.isAwakeningActive) {
       ctx.save();
       const auraGrad = ctx.createRadialGradient(
         p.x + p.w / 2,
@@ -1347,7 +1347,7 @@ export class NiohGameEngine {
       ctx.restore();
     }
 
-    // Body silhouette (William sengoku samurai look)
+    // Body silhouette (Chiya, the lantern samurai)
     // Feet/Legs
     ctx.fillStyle = '#1c1917';
     ctx.fillRect(p.x + 6, p.y + p.h - 22, 14, 22);
@@ -1356,7 +1356,7 @@ export class NiohGameEngine {
     // Torso / Cuirass
     const torsoColor = p.isWinded
       ? '#495057'
-      : p.isLivingWeaponActive
+      : p.isAwakeningActive
       ? '#ffbe0b'
       : '#2b2d42';
     ctx.fillStyle = torsoColor;
@@ -1367,15 +1367,23 @@ export class NiohGameEngine {
     ctx.fillRect(p.x + 8, p.y + 36, p.w - 16, 4);
     ctx.fillRect(p.x + 12, p.y + 44, p.w - 24, 3);
 
-    // Head / Hair (William's iconic silver blonde hair + ponytail)
-    ctx.fillStyle = '#f8edeb'; // Face
+    // Head: black topknot, red headband, faint lantern-oni half mask
+    ctx.fillStyle = '#e9c9a8'; // Face
     ctx.fillRect(p.x + 12, p.y + 4, 22, 20);
 
-    // Blonde hair / ponytail
-    ctx.fillStyle = '#f4e04d';
-    ctx.fillRect(p.x + (p.dir === 1 ? 10 : 16), p.y, 22, 8);
-    // Ponytail trailing back
-    ctx.fillRect(p.x + (p.dir === 1 ? 4 : 26), p.y + 6, 8, 14);
+    ctx.fillStyle = '#111111'; // Black hair
+    ctx.fillRect(p.x + 10, p.y, 26, 7);
+    // Topknot
+    ctx.fillRect(p.x + 19, p.y - 6, 8, 7);
+    // Red headband with trailing tails
+    ctx.fillStyle = '#c1121f';
+    ctx.fillRect(p.x + 10, p.y + 5, 26, 3);
+    ctx.fillRect(p.x + (p.dir === 1 ? 2 : 36), p.y + 6, 8, 3);
+    // Lower half mask (dark lacquer with an ember line)
+    ctx.fillStyle = '#2b2d42';
+    ctx.fillRect(p.x + 12, p.y + 16, 22, 8);
+    ctx.fillStyle = '#ff7b00';
+    ctx.fillRect(p.x + 14, p.y + 19, 18, 1);
 
     // Guard barrier visual
     if (p.isGuarding) {
@@ -1397,7 +1405,7 @@ export class NiohGameEngine {
     // Katana Blade Drawing (Stance based hold & swing)
     this.drawKatana(ctx, p);
 
-    // Ki Pulse Contracting Circle (殘心收縮指示環)
+    // Breath Recall Contracting Circle (回息收縮指示環)
     if (p.potentialKi > 0) {
       const zRatio = p.zanshinTimer / p.zanshinMax;
       const isPerfectWindow = p.perfectZanshinWindow;
@@ -1453,12 +1461,12 @@ export class NiohGameEngine {
           ? -Math.PI / 3 + progress * Math.PI * arcSpread
           : (-2 * Math.PI) / 3 - progress * Math.PI * arcSpread;
 
-      const swordLen = p.isLivingWeaponActive ? 68 : 52;
+      const swordLen = p.isAwakeningActive ? 68 : 52;
       endX = startX + Math.cos(angle) * swordLen;
       endY = startY + Math.sin(angle) * swordLen;
 
       // Glowing Blade Slash Trail
-      ctx.strokeStyle = p.isLivingWeaponActive
+      ctx.strokeStyle = p.isAwakeningActive
         ? 'rgba(255, 190, 11, 0.75)'
         : p.stance === 'HIGH'
         ? 'rgba(255, 77, 109, 0.75)'
@@ -1494,7 +1502,7 @@ export class NiohGameEngine {
     }
 
     // Steel blade
-    ctx.strokeStyle = p.isLivingWeaponActive ? '#ffbe0b' : '#f8f9fa';
+    ctx.strokeStyle = p.isAwakeningActive ? '#ffbe0b' : '#f8f9fa';
     ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.moveTo(startX, startY);
@@ -1591,7 +1599,7 @@ export class NiohGameEngine {
         50
       );
     } else if (enemy.type === 'boss') {
-      // Onryoki Giant Boss
+      // Giant horned oni boss
       ctx.fillStyle = enemy.isWinded ? '#49363c' : enemy.color;
       ctx.fillRect(enemy.x, enemy.y + 25, enemy.w, enemy.h - 25);
 

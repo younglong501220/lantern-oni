@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { NiohGameEngine } from './game/engine';
+import { LanternOniGameEngine } from './game/engine';
 import { GameState, Stance, CombatStats, Player, Enemy } from './game/types';
 import { Header } from './components/Header';
 import { HUD } from './components/HUD';
@@ -10,7 +10,7 @@ import { OverlayScreens } from './components/OverlayScreens';
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const engineRef = useRef<NiohGameEngine | null>(null);
+  const engineRef = useRef<LanternOniGameEngine | null>(null);
 
   // React UI States
   const [gameState, setGameState] = useState<GameState>('START');
@@ -37,7 +37,7 @@ export default function App() {
   // Initialize engine on canvas mount
   useEffect(() => {
     if (!canvasRef.current) return;
-    const engine = new NiohGameEngine(canvasRef.current);
+    const engine = new LanternOniGameEngine(canvasRef.current);
     engineRef.current = engine;
 
     engine.onStateChange = (state) => {
@@ -93,9 +93,9 @@ export default function App() {
     }
   }, []);
 
-  const handleActivateLivingWeapon = useCallback(() => {
+  const handleActivateAwakening = useCallback(() => {
     if (engineRef.current && engineRef.current.state === 'PLAYING') {
-      engineRef.current.activateLivingWeapon();
+      engineRef.current.activateAwakening();
     }
   }, []);
 
@@ -119,7 +119,7 @@ export default function App() {
       } else if (k === ' ') {
         engineRef.current.handleSpacebar();
       } else if (k === 'q') {
-        engineRef.current.activateLivingWeapon();
+        engineRef.current.activateAwakening();
       }
     }
   }, []);
@@ -169,7 +169,7 @@ export default function App() {
               maxWaves={3}
               boss={bossEnemy}
               onSwitchStance={handleSwitchStance}
-              onActivateLivingWeapon={handleActivateLivingWeapon}
+              onActivateAwakening={handleActivateAwakening}
             />
           )}
 
@@ -197,7 +197,7 @@ export default function App() {
             currentStance={playerState.stance}
             canGrapple={canGrapple}
             canZanshin={playerState.canZanshin}
-            isLivingWeaponReady={playerState.amrita >= playerState.maxAmrita}
+            isAwakeningReady={playerState.soulEmber >= playerState.maxSoulEmber}
           />
         )}
       </main>
@@ -205,8 +205,8 @@ export default function App() {
       {/* Minimal Footer */}
       <footer className="w-full max-w-5xl px-4 py-2 border-t border-[#1c1917] flex items-center justify-between text-[11px] text-[#6c757d]">
         <div>
-          <span>致敬 KOEI TECMO《仁王》動作哲學 · </span>
-          <span className="text-[#a8dadc]">架勢切換 · 殘心流轉 · 氣絕近身刺擊</span>
+          <span>原創戰國動作遊戲 · </span>
+          <span className="text-[#a8dadc]">架勢切換 · 回息流轉 · 氣絕近身刺擊</span>
         </div>
         <div className="flex items-center gap-3">
           <button

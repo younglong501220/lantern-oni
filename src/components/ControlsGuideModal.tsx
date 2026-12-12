@@ -28,11 +28,11 @@ export const ControlsGuideModal: React.FC<ControlsGuideModalProps> = ({
           <h2 className="text-xl font-bold font-['Noto_Serif_TC'] text-[#e63946] flex items-center gap-2">
             <span>戰國生存秘傳書</span>
             <span className="text-xs text-[#a8dadc] font-normal border-l border-[#444] pl-2">
-              《仁王》核心戰鬥奧義
+              《鬼燈戰記》核心戰鬥奧義
             </span>
           </h2>
           <p className="text-xs text-[#adb5bd] mt-1">
-            熟習架勢變化、殘心流轉與弱點刺擊，方能在妖魔橫行的亂世落命之刻中奪得生機。
+            熟習架勢變化、回息流轉與弱點刺擊，方能在妖魔橫行的亂世斷魂之刻中奪得生機。
           </p>
         </div>
 
@@ -76,19 +76,19 @@ export const ControlsGuideModal: React.FC<ControlsGuideModalProps> = ({
             </div>
           </div>
 
-          {/* Section 2: Ki Pulse */}
+          {/* Section 2: Breath Recall */}
           <div className="p-3.5 bg-[#0a1128] border border-[#0077b6]/50 rounded">
             <h3 className="font-bold text-sm text-[#00f5d4] mb-1.5 flex items-center gap-1.5">
               <RefreshCw className="w-4 h-4" />
-              <span>二、殘心與常世祓除 (按鍵 空白鍵)</span>
+              <span>二、回息與瘴氣淨化 (按鍵 空白鍵)</span>
             </h3>
             <p className="text-xs text-[#ced4da] leading-relaxed mb-2">
-              出刀後精力條會留下<strong className="text-white">白色潛在精力</strong>，且角色身旁會出現收縮的光環。在光環剛好收聚時按下【空白鍵】，即可發動【完美殘心】：
+              出刀後精力條會留下<strong className="text-white">白色潛在精力</strong>，且角色身旁會出現收縮的光環。在光環剛好收聚時按下【空白鍵】，即可發動【完美回息】：
             </p>
             <ul className="text-xs text-[#a8dadc] space-y-1 list-disc list-inside">
               <li>瞬間回收全部消耗精力，並額外獎勵 25% 額外精力！</li>
-              <li>立即祓除身邊妖怪留下的黑紫霧池（常世），恢復正常精力回復速度！</li>
-              <li>大幅累積九十九武器精華（Amrita）。</li>
+              <li>立即祓除身邊妖怪留下的黑紫霧池（瘴氣池），恢復正常精力回復速度！</li>
+              <li>大幅累積魂火（Soul Ember）。</li>
             </ul>
           </div>
 
@@ -107,22 +107,22 @@ export const ControlsGuideModal: React.FC<ControlsGuideModalProps> = ({
             <div className="p-3.5 bg-[#1f1604] border border-[#ffbe0b]/50 rounded">
               <h3 className="font-bold text-sm text-[#ffbe0b] mb-1.5 flex items-center gap-1.5">
                 <Shield className="w-4 h-4" />
-                <span>四、妖鬼破角秘訣</span>
+                <span>四、赤鬼破角秘訣</span>
               </h3>
               <p className="text-xs text-[#ced4da] leading-relaxed">
-                第二陣的妖鬼頭頂長著金角。在正面對峙時，切換為<strong className="text-[#ffd166]">【上段】</strong>並按下<strong className="text-[#ffd166]">【重攻擊 K】</strong>垂直斬下，可一擊斬斷其金角，令其精力直接歸零倒地！
+                第二陣的赤鬼頭頂長著金角。在正面對峙時，切換為<strong className="text-[#ffd166]">【上段】</strong>並按下<strong className="text-[#ffd166]">【重攻擊 K】</strong>垂直斬下，可一擊斬斷其金角，令其精力直接歸零倒地！
               </p>
             </div>
           </div>
 
-          {/* Section 4: Living Weapon */}
+          {/* Section 4: Lantern Awakening */}
           <div className="p-3.5 bg-[#2b0914] border border-[#ff0055]/50 rounded">
             <h3 className="font-bold text-sm text-[#ffbe0b] mb-1.5 flex items-center gap-1.5">
               <Flame className="w-4 h-4 text-[#ffbe0b]" />
-              <span>五、九十九武器·炎神降臨 (按鍵 Q)</span>
+              <span>五、燈魂覺醒·炎神降臨 (按鍵 Q)</span>
             </h3>
             <p className="text-xs text-[#ced4da] leading-relaxed">
-              透過擊敗敵人與完美殘心蓄滿精華槽（100%）後，按下【Q 鍵】即可解放守護靈！10 秒內刀刃燃起金炎，所有招式不消耗精力、傷害大幅提升，並減少 50% 受到的傷害！
+              透過擊敗敵人與完美回息蓄滿精華槽（100%）後，按下【Q 鍵】即可喚醒燈魂！10 秒內刀刃燃起金炎，所有招式不消耗精力、傷害大幅提升，並減少 50% 受到的傷害！
             </p>
           </div>
         </div>

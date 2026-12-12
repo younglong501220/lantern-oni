@@ -8,7 +8,7 @@ interface HUDProps {
   maxWaves: number;
   boss?: Enemy;
   onSwitchStance: (stance: Stance) => void;
-  onActivateLivingWeapon: () => void;
+  onActivateAwakening: () => void;
 }
 
 export const HUD: React.FC<HUDProps> = ({
@@ -17,7 +17,7 @@ export const HUD: React.FC<HUDProps> = ({
   maxWaves,
   boss,
   onSwitchStance,
-  onActivateLivingWeapon,
+  onActivateAwakening,
 }) => {
   const hpPercent = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
   const kiPercent = Math.max(0, Math.min(100, (player.ki / player.maxKi) * 100));
@@ -25,7 +25,7 @@ export const HUD: React.FC<HUDProps> = ({
     0,
     Math.min(100, ((player.ki + player.potentialKi) / player.maxKi) * 100)
   );
-  const amritaPercent = Math.min(100, (player.amrita / player.maxAmrita) * 100);
+  const soulEmberPercent = Math.min(100, (player.soulEmber / player.maxSoulEmber) * 100);
 
   return (
     <div className="pointer-events-none select-none absolute inset-0 flex flex-col justify-between p-4 z-20">
@@ -63,7 +63,7 @@ export const HUD: React.FC<HUDProps> = ({
               )}
               {player.canZanshin && (
                 <span className={`text-[10px] px-1.5 rounded animate-bounce ${player.perfectZanshinWindow ? 'bg-[#00f5d4] text-black font-black' : 'bg-[#70d6ff] text-black font-bold'}`}>
-                  {player.perfectZanshinWindow ? '完美殘心 [SPACE]' : '殘心可'}
+                  {player.perfectZanshinWindow ? '完美回息 [SPACE]' : '回息可'}
                 </span>
               )}
             </span>
@@ -93,7 +93,7 @@ export const HUD: React.FC<HUDProps> = ({
           </div>
         </div>
 
-        {/* Stance Selector and Living Weapon Row */}
+        {/* Stance Selector and Lantern Awakening Row */}
         <div className="pointer-events-auto flex items-center gap-3 mt-1">
           {/* Stances */}
           <div className="flex items-center gap-1 bg-[#121212]/90 p-1 rounded border border-[#2b2b2b] shadow-lg backdrop-blur-sm">
@@ -137,27 +137,27 @@ export const HUD: React.FC<HUDProps> = ({
             </button>
           </div>
 
-          {/* Living Weapon (九十九武器) Button */}
+          {/* Lantern Awakening (燈魂覺醒) Button */}
           <button
-            onClick={onActivateLivingWeapon}
-            disabled={player.amrita < player.maxAmrita || player.isLivingWeaponActive}
+            onClick={onActivateAwakening}
+            disabled={player.soulEmber < player.maxSoulEmber || player.isAwakeningActive}
             className={`px-2.5 py-1 text-xs font-bold rounded flex items-center gap-1.5 transition-all cursor-pointer border ${
-              player.isLivingWeaponActive
+              player.isAwakeningActive
                 ? 'bg-gradient-to-r from-[#ffbe0b] to-[#fb5607] text-black border-[#ffbe0b] shadow-[0_0_15px_rgba(255,190,11,0.9)] animate-pulse'
-                : player.amrita >= player.maxAmrita
+                : player.soulEmber >= player.maxSoulEmber
                 ? 'bg-gradient-to-r from-[#d90429] to-[#ffbe0b] text-white border-[#ffbe0b] shadow-[0_0_12px_rgba(255,190,11,0.8)] animate-bounce'
                 : 'bg-[#1a1a1a]/80 text-[#6c757d] border-[#333]'
             }`}
           >
             <Flame className="w-3.5 h-3.5 text-[#ffbe0b]" />
             <div className="flex flex-col text-left leading-none">
-              <span className="text-[10px] font-bold">九十九武器</span>
+              <span className="text-[10px] font-bold">燈魂覺醒</span>
               <span className="text-[9px] font-mono">
-                {player.isLivingWeaponActive
-                  ? `解放中 (${Math.ceil(player.livingWeaponTimer / 60)}s)`
-                  : player.amrita >= player.maxAmrita
+                {player.isAwakeningActive
+                  ? `解放中 (${Math.ceil(player.awakeningTimer / 60)}s)`
+                  : player.soulEmber >= player.maxSoulEmber
                   ? '按 Q 解放！'
-                  : `${Math.floor(amritaPercent)}%`}
+                  : `${Math.floor(soulEmberPercent)}%`}
               </span>
             </div>
           </button>
@@ -199,8 +199,8 @@ export const HUD: React.FC<HUDProps> = ({
           <span>輕斬: <kbd className="text-[#e63946] font-bold">J</kbd></span>
           <span>重斬/刺擊: <kbd className="text-[#e63946] font-bold">K</kbd></span>
           <span>防禦: <kbd className="text-[#e63946] font-bold">L</kbd></span>
-          <span>翻滾/殘心: <kbd className="text-[#e63946] font-bold">空白鍵</kbd></span>
-          <span>九十九武器: <kbd className="text-[#ffbe0b] font-bold">Q</kbd></span>
+          <span>翻滾/回息: <kbd className="text-[#e63946] font-bold">空白鍵</kbd></span>
+          <span>燈魂覺醒: <kbd className="text-[#ffbe0b] font-bold">Q</kbd></span>
         </div>
 
         <div className="text-right ml-auto text-xs font-semibold text-[#f5f3f4] bg-[#000000]/60 px-3 py-1.5 rounded border border-[#2b2b2b]">

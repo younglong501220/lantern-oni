@@ -9,7 +9,7 @@ interface TouchControlsProps {
   currentStance: Stance;
   canGrapple: boolean;
   canZanshin: boolean;
-  isLivingWeaponReady: boolean;
+  isAwakeningReady: boolean;
 }
 
 export const TouchControls: React.FC<TouchControlsProps> = ({
@@ -19,7 +19,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
   currentStance,
   canGrapple,
   canZanshin,
-  isLivingWeaponReady,
+  isAwakeningReady,
 }) => {
   return (
     <div className="w-full max-w-5xl mx-auto flex items-end justify-between px-3 py-2 select-none z-30 pointer-events-auto">
@@ -87,21 +87,21 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
 
       {/* Right: Combat action cluster */}
       <div className="flex items-center gap-2">
-        {/* Living weapon trigger */}
+        {/* Lantern awakening trigger */}
         <button
           onTouchStart={(e) => { e.preventDefault(); onKeyDown('q'); }}
           onTouchEnd={(e) => { e.preventDefault(); onKeyUp('q'); }}
           onMouseDown={() => onKeyDown('q')}
           onMouseUp={() => onKeyUp('q')}
-          disabled={!isLivingWeaponReady}
+          disabled={!isAwakeningReady}
           className={`w-12 h-12 rounded-full border flex flex-col items-center justify-center text-[10px] font-bold ${
-            isLivingWeaponReady
+            isAwakeningReady
               ? 'bg-[#d90429] border-[#ffbe0b] text-[#ffbe0b] shadow-[0_0_12px_rgba(255,190,11,0.9)] animate-pulse'
               : 'bg-[#1a1a1a]/70 border-[#333] text-[#555]'
           }`}
         >
           <Flame className="w-4 h-4" />
-          <span>九十九</span>
+          <span>燈魂</span>
         </button>
 
         {/* Guard */}
@@ -117,7 +117,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
           <span>防禦</span>
         </button>
 
-        {/* Roll / Ki Pulse (殘心) */}
+        {/* Roll / Breath Recall (回息) */}
         <button
           onTouchStart={(e) => { e.preventDefault(); onKeyDown(' '); }}
           onTouchEnd={(e) => { e.preventDefault(); onKeyUp(' '); }}
@@ -130,7 +130,7 @@ export const TouchControls: React.FC<TouchControlsProps> = ({
           }`}
         >
           <RefreshCw className={`w-5 h-5 ${canZanshin ? 'animate-spin' : ''}`} />
-          <span>{canZanshin ? '殘心！' : '翻滾'}</span>
+          <span>{canZanshin ? '回息！' : '翻滾'}</span>
         </button>
 
         {/* Light Attack (J) */}

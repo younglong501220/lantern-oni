@@ -28,7 +28,7 @@ export interface DamageNumber {
   isCrit?: boolean;
 }
 
-export interface TokoyoPuddle {
+export interface MiasmaPool {
   id: number;
   x: number;
   y: number;
@@ -62,7 +62,7 @@ export interface Player {
   kiRecoverRate: number;
   stance: Stance;
 
-  // Ki Pulse (殘心)
+  // Breath Recall (回息)
   potentialKi: number;
   zanshinTimer: number;
   zanshinMax: number;
@@ -83,12 +83,12 @@ export interface Player {
   windedTimer: number;
   invulnerableTimer: number;
 
-  // Living Weapon (九十九武器)
-  amrita: number;
-  maxAmrita: number;
-  isLivingWeaponActive: boolean;
-  livingWeaponTimer: number;
-  maxLivingWeaponDuration: number;
+  // Lantern Awakening (燈魂覺醒)
+  soulEmber: number;
+  maxSoulEmber: number;
+  isAwakeningActive: boolean;
+  awakeningTimer: number;
+  maxAwakeningDuration: number;
 
   // Visuals
   trail: { x: number; y: number; dir: number; stance: Stance; alpha: number }[];
